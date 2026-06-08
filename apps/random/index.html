@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random name</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20260527-dark-contrast">
+</head>
+<body>
+    <div class="app-container">
+        <main class="main-content">
+            <div class="wheel-container">
+                <div class="wheel-wrapper">
+                    <canvas id="wheelCanvas" width="500" height="500"></canvas>
+                    <div class="wheel-center">
+                        <div class="spin-button" id="spinButton">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="pointer"></div>
+                </div>
+            </div>
+
+            <div class="controls-container">
+                <div class="input-section">
+                    <div class="input-group">
+                        <textarea id="nameInput" rows="2" data-i18n-placeholder="name_placeholder" placeholder="Add names or items"></textarea>
+                        <button id="addButton"><i class="fas fa-plus"></i> <span data-i18n="add">Add</span></button>
+                    </div>
+                    <div class="input-options">
+                        <button id="sampleButton"><i class="fas fa-list-ol"></i> <span data-i18n="create_number_list">Create number list</span></button>
+                        <button id="clearButton"><i class="fas fa-trash"></i> <span data-i18n="clear_all">Clear all</span></button>
+                    </div>
+                </div>
+
+                <div class="names-list-container">
+                    <h3><span data-i18n="items_to_spin">Items to spin</span> (<span id="itemCount">0</span>)</h3>
+                    <div class="names-list" id="namesList"></div>
+                </div>
+            </div>
+        </main>
+
+        <div class="settings-section" id="settingsMenu" hidden>
+            <h3 data-i18n="settings">Settings</h3>
+            <div class="settings-grid">
+                <div class="setting">
+                    <label for="spinTime" data-i18n="spin_duration">Spin duration (seconds)</label>
+                    <div class="setting-inline">
+                        <input type="range" id="spinTime" min="3" max="15" value="8" step="1">
+                        <span id="spinTimeValue">8</span>
+                    </div>
+                </div>
+                <div class="setting">
+                    <label for="wheelTheme" data-i18n="wheel_theme">Wheel theme</label>
+                    <select id="wheelTheme">
+                        <option value="vibrant" data-i18n="theme_vibrant">Vibrant Colors</option>
+                        <option value="pastel" data-i18n="theme_pastel">Pastel Colors</option>
+                        <option value="monochrome" data-i18n="theme_monochrome">Monochrome</option>
+                        <option value="rainbow" data-i18n="theme_rainbow">Rainbow</option>
+                    </select>
+                </div>
+                <div class="setting setting-sound">
+                    <label for="soundToggle" data-i18n="sound_effects">Sound effects</label>
+                    <label class="switch">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-sidebar" id="resultsSidebar">
+            <div class="sidebar-header">
+                <h3 data-i18n="results_history">Results History</h3>
+                <button id="closeSidebar"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="results-list" id="resultsList"></div>
+            <div class="sidebar-footer">
+                <button id="exportResults"><i class="fas fa-download"></i> <span data-i18n="export">Export</span></button>
+                <button id="clearResults"><i class="fas fa-trash"></i> <span data-i18n="clear">Clear</span></button>
+            </div>
+        </div>
+
+        <div class="result-modal" id="resultModal">
+            <div class="modal-content winner-modal-content">
+                <h2 data-i18n="winner_title">And the winner is...</h2>
+                <div class="winner-name" id="winnerName"></div>
+                <div class="modal-actions">
+                    <button id="spinAgain" data-i18n="spin_again">Spin Again</button>
+                    <button id="removeWinner" data-i18n="remove">Remove</button>
+                    <button id="removeAndSpin" data-i18n="remove_and_spin">Remove and Spin</button>
+                    <button id="closeModal" data-i18n="close">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-modal" id="numberListModal">
+            <div class="modal-content number-list-modal">
+                <h2 data-i18n="create_number_list">Create number list</h2>
+                <div class="number-list-fields">
+                    <label>
+                        <span data-i18n="from">From</span>
+                        <input type="number" id="numberFrom" value="1" step="1">
+                    </label>
+                    <label>
+                        <span data-i18n="to">To</span>
+                        <input type="number" id="numberTo" step="1" data-i18n-placeholder="to_placeholder" placeholder="Enter end number">
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button id="confirmNumberList">OK</button>
+                    <button id="cancelNumberList" data-i18n="cancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="floating-actions">
+            <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Cài đặt" title="Cài đặt">
+                <i class="fas fa-gear"></i>
+            </button>
+            <button class="results-toggle" id="resultsToggle" type="button" aria-label="Lịch sử" title="Lịch sử">
+                <i class="fas fa-history"></i>
+                <span class="results-badge" id="resultsBadge">0</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js?v=20260604-fix-lucky-wheel-3"></script>
+</body>
+</html>

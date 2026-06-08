@@ -1,0 +1,53 @@
+<section class="app-window panel" id="graph-app-window" hidden>
+    <div class="app-window-head">
+        <span class="setting-label" id="graph-workspace-title" data-i18n="graph_2d">Đồ thị</span>
+        <div class="app-window-actions">
+            <button class="icon-btn mini" id="btn-graph-close" type="button" title="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="graph-status" id="graph-status" hidden></div>
+
+    <div class="graph-mode-panel" id="graph-2d-panel">
+        <div class="graph-sidebar">
+            <label class="graph-field">
+                <span class="graph-label-row">
+                    <span data-i18n="graph_expression">Nhập biểu thức</span>
+                    <span class="graph-info-wrap">
+                        <button class="graph-info-button" type="button" aria-label="Hướng dẫn nhập biểu thức">
+                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                        <span class="graph-info-tooltip" role="tooltip">
+                            <span>Nhập hàm số, ví dụ <code>x^2</code> hoặc <code>y=x^2</code>.</span>
+                            <span>Nhập phương trình đường cong, ví dụ: <code>x^2+y^2=1</code>.</span>
+                            <span>Một số hàm thông dụng: <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code>, <code>asin(x)</code>, <code>acos(x)</code>, <code>atan(x)</code>, <code>sqrt(x)</code>, <code>abs(x)</code>, <code>log(x)</code>, <code>log10(x)</code>, <code>exp(x)</code>, <code>e^x</code>, <code>x^2</code>, <code>pi</code>, <code>e</code>, <code>min(a,b)</code>, <code>max(a,b)</code>.</span>
+                        </span>
+                    </span>
+                </span>
+                <textarea id="function-plot-expressions" spellcheck="false" aria-label="Nhập hàm số f(x) hoặc phương trình đường cong" placeholder="Nhập hàm số f(x) hoặc phương trình đường cong">sin(x)
+0.25*x^2 - 2</textarea>
+            </label>
+            <label class="graph-field compact">
+                <span><span data-i18n="graph_stroke_width">Độ dày nét</span>: <b id="graph-stroke-value">2</b></span>
+                <input id="graph-stroke-width" type="range" min="1" max="8" step="0.1" value="2">
+            </label>
+            <div class="graph-series-options" id="graph-series-options"></div>
+            <div class="graph-params" id="graph-params"></div>
+        </div>
+        <div class="graph-board-frame">
+            <div class="graph-board" id="function-plot-board"></div>
+        </div>
+    </div>
+    <div class="graph-bottom-bar">
+        <div class="graph-bottom-options">
+            <button class="graph-chip-btn" id="btn-graph-reset-view" type="button" data-i18n="graph_reset_view">Góc nhìn mặc định</button>
+            <label class="graph-check"><input type="checkbox" id="graph-transparent-bg"><span data-i18n="graph_transparent_bg">Nền trong suốt</span></label>
+            <label class="graph-check"><input type="checkbox" id="graph-export-grid" checked><span data-i18n="graph_grid">Lưới đồ thị</span></label>
+            <label class="graph-check"><input type="checkbox" id="graph-show-axes" checked><span data-i18n="graph_axes">Trục tọa độ</span></label>
+            <label class="graph-check"><input type="checkbox" id="graph-show-ticks" checked><span data-i18n="graph_ticks">Số tọa độ</span></label>
+        </div>
+        <button class="graph-export-button" id="btn-insert-2d-graph" type="button" data-i18n="graph_export_image">Xuất ảnh</button>
+    </div>
+</section>

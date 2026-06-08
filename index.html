@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu Board</title>
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="apps/graph/graph.css?v=20260529-fountain-fix-9">
+    <link rel="stylesheet" href="style.css?v=20260607-line-shift-fix">
+    <script>
+        var MathJax = window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'none',
+                mtextInheritFont: false
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script src="vendor/mathjax/tex-svg.js"></script>
+</head>
+
+<body>
+
+    <div class="canvas-container">
+        <canvas id="main-canvas"></canvas>
+        <div id="a4-page-controls-container" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 10;"></div>
+    </div>
+
+    <div class="ui-layer">
+
+        <aside class="sidebar panel">
+            <button class="tool-btn" data-tool="select" title="Select" data-i18n-title="tt_select"><i
+                    class="fa-solid fa-arrow-pointer"></i></button>
+            <button class="tool-btn" data-tool="hand" title="Hand" data-i18n-title="tt_hand"><i
+                    class="fa-regular fa-hand"></i></button>
+            <div class="divider"></div>
+            <button class="tool-btn active" data-tool="pen" title="Pen" data-i18n-title="tt_pen"><i
+                    class="fa-solid fa-pen"></i></button>
+            <button class="tool-btn" data-tool="eraser" title="Eraser" data-i18n-title="tt_eraser"><i
+                    class="fa-solid fa-eraser"></i></button>
+            <button class="tool-btn" data-tool="fill" title="Fiill" data-i18n-title="tt_fill"><i
+                    class="fa-solid fa-fill-drip"></i></button>
+            <button class="tool-btn" data-tool="highlight" title="Highlight" data-i18n-title="tt_highlight"><i
+                    class="fa-solid fa-highlighter"></i></button>
+            <button class="tool-btn" data-tool="laser" title="Laser Point" data-i18n-title="tt_laser">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <g transform="rotate(-45 12 12)">
+                        <rect x="8" y="11" width="8" height="10" rx="1"></rect>
+                        <path d="M12 11V5"></path>
+                        <path d="M12 19v-3"></path>
+                        <path d="M12 15.5v.1"></path>
+                        <path d="M12 2V1"></path>
+                        <path d="M8.5 3.3 7.4 2.2"></path>
+                        <path d="M15.5 3.3 16.6 2.2"></path>
+                    </g>
+                </svg>
+            </button>
+            <div class="divider"></div>
+            <button class="tool-btn shape-tool-btn" data-tool="shape2d" title="2D Shape" data-i18n-title="tt_shape2d">
+                <span class="shape-tool-text" aria-hidden="true">2D</span>
+            </button>
+            <button class="tool-btn shape-tool-btn" data-tool="shape3d" title="3D Shape" data-i18n-title="tt_shape3d">
+                <span class="shape-tool-text" aria-hidden="true">3D</span>
+            </button>
+            <button class="tool-btn" data-tool="text" title="Add Text" data-i18n-title="tt_text"><i
+                    class="fa-solid fa-t"></i></button>
+            <button class="tool-btn" data-tool="stickynote" title="Sticky Note" data-i18n-title="tt_stickynote"><i
+                    class="fa-regular fa-note-sticky"></i></button>
+        </aside>
+
+        <div class="shape-submenu panel shape2d-library" id="shape2d-menu" aria-hidden="true">
+            <button class="shape-menu-item active" data-shape2d="line" data-i18n-title="hint_shape_line">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36"><line x1="8" y1="28" x2="40" y2="8" stroke="var(--primary)" stroke-width="2.5" /></svg>
+                <span data-i18n="shape_line">Đoạn thẳng</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="arrow" data-i18n-title="hint_shape_arrow">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="8" y1="28" x2="38" y2="8" stroke="var(--primary)" stroke-width="2.5" />
+                    <path d="M29 7 L38 8 L35 17" fill="var(--primary)" stroke="var(--primary)" stroke-width="2" />
+                </svg>
+                <span data-i18n="shape_arrow">Mũi tên</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="perpendicularBisector" data-i18n-title="hint_shape_perpendicular_bisector">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="10" y1="20" x2="38" y2="20" stroke="currentColor" opacity="0.4" stroke-width="1.5" />
+                    <circle cx="10" cy="20" r="2" fill="currentColor" opacity="0.4" />
+                    <circle cx="38" cy="20" r="2" fill="currentColor" opacity="0.4" />
+                    <line x1="24" y1="6" x2="24" y2="30" stroke="var(--primary)" stroke-width="2.5" />
+                    <path d="M24 16 L20 16 L20 20" stroke="currentColor" opacity="0.4" stroke-width="1" fill="none" />
+                </svg>
+                <span data-i18n="shape_perpendicular_bisector">Trung trực</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="angleBisector" data-i18n-title="hint_shape_angle_bisector">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="8" y1="28" x2="40" y2="28" stroke="currentColor" opacity="0.4" stroke-dasharray="4 4" />
+                    <line x1="8" y1="28" x2="36" y2="8" stroke="currentColor" opacity="0.4" stroke-dasharray="4 4" />
+                    <line x1="8" y1="28" x2="42" y2="18" stroke="var(--primary)" stroke-width="2.5" />
+                </svg>
+                <span data-i18n="shape_angle_bisector">Phân giác</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="parallelLine" data-i18n-title="hint_shape_parallel_line">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="8" y1="24" x2="40" y2="24" stroke="currentColor" opacity="0.4" stroke-dasharray="4 4" />
+                    <line x1="8" y1="12" x2="40" y2="12" stroke="var(--primary)" stroke-width="2.5" />
+                    <circle cx="24" cy="12" r="2.2" fill="var(--primary)" />
+                </svg>
+                <span data-i18n="shape_parallel_line">Đường<br>song song</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="perpendicularLine" data-i18n-title="hint_shape_perpendicular_line">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="8" y1="28" x2="40" y2="28" stroke="currentColor" opacity="0.4" stroke-dasharray="4 4" />
+                    <line x1="24" y1="8" x2="24" y2="28" stroke="var(--primary)" stroke-width="2.5" />
+                    <circle cx="24" cy="8" r="2.2" fill="var(--primary)" />
+                    <rect x="20" y="24" width="4" height="4" fill="none" stroke="currentColor" stroke-dasharray="2 2" opacity="0.4" stroke-width="1" />
+                </svg>
+                <span data-i18n="shape_perpendicular_line">Đường vuông góc</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="triangle" data-i18n-title="hint_shape_triangle">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36"><path d="M8 29 L19 8 L41 29 Z" stroke="var(--primary)" stroke-width="2.5" fill="none" /></svg>
+                <span data-i18n="shape_triangle">Tam giác</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="isosceles" data-i18n-title="hint_shape_isosceles">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36"><path d="M9 29 L24 7 L39 29 Z" stroke="var(--primary)" stroke-width="2.5" fill="none" /></svg>
+                <span data-i18n="shape_isosceles">Tam giác<br>cân - đều</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="rectangle" data-i18n-title="hint_shape_rectangle">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36"><rect x="8" y="8" width="32" height="20" stroke="var(--primary)" stroke-width="2.5" fill="none" /></svg>
+                <span data-i18n="shape_rectangle">HCN<br>Hình vuông</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="parallelogram" data-i18n-title="hint_shape_parallelogram">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36"><path d="M14 8 H40 L34 28 H8 Z" stroke="var(--primary)" stroke-width="2.5" fill="none" /></svg>
+                <span data-i18n="shape_parallelogram">HBH<br>Hình thoi</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="freeEllipse" data-i18n-title="hint_shape_free_ellipse">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36"><ellipse cx="24" cy="18" rx="16" ry="10" stroke="var(--primary)" stroke-width="2.5" fill="none" /></svg>
+                <span data-i18n="shape_free_ellipse">Elip - Tròn</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="ellipse" data-i18n-title="hint_shape_ellipse">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <ellipse cx="24" cy="18" rx="17" ry="10" stroke="var(--primary)" stroke-width="2.5" fill="none" />
+                    <circle cx="16" cy="18" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="32" cy="18" r="2.2" fill="currentColor" opacity="0.4" />
+                </svg>
+                <span data-i18n="shape_ellipse">Elip<br>2 tiêu điểm</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="circleCenter" data-i18n-title="hint_shape_circle_center">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <circle cx="22" cy="18" r="12" stroke="var(--primary)" stroke-width="2.5" fill="none" />
+                    <circle cx="22" cy="18" r="2.2" fill="currentColor" opacity="0.4" />
+                </svg>
+                <span data-i18n="shape_circle_center">Đường tròn<br>tâm I qua A</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="circle3" data-i18n-title="hint_shape_circle_3pts">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <circle cx="24" cy="18" r="12" stroke="var(--primary)" stroke-width="2.5" fill="none" />
+                    <path d="M24 6 L34.4 24 L13.6 24 Z" stroke="currentColor" opacity="0.4" stroke-width="1.5" fill="none" />
+                </svg>
+                <span data-i18n="shape_circle_3pts">Đường tròn<br>ngoại tiếp</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="inscribedCircle" data-i18n-title="hint_shape_inscribed_circle">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M12 29 L24 7 L36 29 Z" stroke="currentColor" opacity="0.4" stroke-dasharray="3 3" fill="none" />
+                    <circle cx="24" cy="21.9" r="7.1" stroke="var(--primary)" stroke-width="2.5" fill="none" />
+                </svg>
+                <span data-i18n="shape_inscribed_circle">Đường tròn nội tiếp</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="circleTangent" data-i18n-title="hint_shape_circle_tangent">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <circle cx="24" cy="15" r="11" stroke="currentColor" opacity="0.4" stroke-dasharray="3 3" fill="none" />
+                    <line x1="8" y1="26" x2="40" y2="26" stroke="var(--primary)" stroke-width="2.5" />
+                </svg>
+                <span data-i18n="shape_circle_tangent">Tiếp tuyến</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="sector" data-i18n-title="hint_shape_sector">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M24 26 L10 18 A 16 16 0 0 1 38 18 Z" stroke="var(--primary)" stroke-width="2.5" fill="none" stroke-linejoin="round" />
+                    <path d="M20.5 24 A 4 4 0 0 1 27.5 24" stroke="currentColor" opacity="0.4" stroke-width="1.2" fill="none" />
+                </svg>
+                <span data-i18n="shape_sector">Hình quạt</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="halfEllipse" data-i18n-title="hint_shape_half_ellipse">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36"><path d="M8 25 C14 5 34 5 40 25" stroke="var(--primary)" stroke-width="2.5" fill="none" /></svg>
+                <span data-i18n="shape_half_ellipse">1/2<br>Elip - Tròn</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="parabola3" data-i18n-title="hint_shape_parabola3">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M8 10 Q24 44 40 10" stroke="var(--primary)" stroke-width="2.5" fill="none" />
+                    <circle cx="8" cy="10" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="24" cy="27" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="40" cy="10" r="2.2" fill="currentColor" opacity="0.4" />
+                </svg>
+                <span data-i18n="shape_parabola3">Parabol<br>qua 3 điểm</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="interpolationCurve" data-i18n-title="hint_shape_interpolation_curve">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M8 22 C14 8, 20 8, 24 18 C28 28, 34 28, 40 14" stroke="var(--primary)" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                    <circle cx="8" cy="22" r="2" fill="currentColor" opacity="0.4" />
+                    <circle cx="17" cy="11" r="2" fill="currentColor" opacity="0.4" />
+                    <circle cx="24" cy="18" r="2" fill="currentColor" opacity="0.4" />
+                    <circle cx="31" cy="25" r="2" fill="currentColor" opacity="0.4" />
+                    <circle cx="40" cy="14" r="2" fill="currentColor" opacity="0.4" />
+                </svg>
+                <span data-i18n="shape_interpolation_curve">Đường cong nội suy</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="freePolygon" data-i18n-title="hint_shape_free_polygon">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M8 26 L15 9 L31 12 L40 25 L24 30 Z" stroke="var(--primary)" stroke-width="2.5" fill="none" />
+                    <circle cx="8" cy="26" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="15" cy="9" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="31" cy="12" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="40" cy="25" r="2.2" fill="currentColor" opacity="0.4" />
+                </svg>
+                <span data-i18n="shape_free_polygon">Đa giác</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="closedCurve" data-i18n-title="hint_shape_closed_curve">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M8 24 C12 6 30 6 38 17 C44 28 30 34 18 30 C10 28 6 27 8 24 Z" stroke="var(--primary)" stroke-width="2.5" fill="none" />
+                    <circle cx="9" cy="24" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="18" cy="10" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="37" cy="17" r="2.2" fill="currentColor" opacity="0.4" />
+                    <circle cx="21" cy="30" r="2.2" fill="currentColor" opacity="0.4" />
+                </svg>
+                <span data-i18n="shape_closed_curve">Đường cong kín</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="brace" data-i18n-title="hint_shape_brace">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M 6 12 C 6 16, 12 18, 18 18 C 22 18, 23 21, 24 24 C 25 21, 26 18, 30 18 C 36 18, 42 16, 42 12" stroke="var(--primary)" stroke-width="2.5" fill="none" stroke-linejoin="round" />
+                </svg>
+                <span data-i18n="shape_brace">Ngoặc nhọn</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="midpoint" data-i18n-title="hint_shape_midpoint">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="8" y1="24" x2="40" y2="12" stroke="currentColor" opacity="0.4" stroke-dasharray="4 4" />
+                    <circle cx="8" cy="24" r="2" fill="currentColor" opacity="0.4" />
+                    <circle cx="40" cy="12" r="2" fill="currentColor" opacity="0.4" />
+                    <circle cx="24" cy="18" r="4.5" fill="var(--primary)" stroke="var(--primary)" stroke-width="1.5" />
+                </svg>
+                <span data-i18n="shape_midpoint">Trung điểm hoặc tâm</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="centralSymmetry" data-i18n-title="hint_shape_central_symmetry">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <circle cx="14" cy="24" r="2.5" fill="currentColor" opacity="0.4" />
+                    <circle cx="24" cy="18" r="2.5" fill="currentColor" opacity="0.4" />
+                    <line x1="14" y1="24" x2="34" y2="12" stroke="currentColor" opacity="0.3" stroke-dasharray="3 3" />
+                    <circle cx="34" cy="12" r="3.5" fill="var(--primary)" stroke="var(--primary)" />
+                </svg>
+                <span data-i18n="shape_central_symmetry">Đối xứng tâm</span>
+            </button>
+            <button class="shape-menu-item" data-shape2d="axialSymmetry" data-i18n-title="hint_shape_axial_symmetry">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="24" y1="6" x2="24" y2="30" stroke="currentColor" opacity="0.4" stroke-dasharray="3 3" />
+                    <circle cx="14" cy="18" r="2.5" fill="currentColor" opacity="0.4" />
+                    <line x1="14" y1="18" x2="34" y2="18" stroke="currentColor" opacity="0.3" stroke-dasharray="3 3" />
+                    <circle cx="34" cy="18" r="3.5" fill="var(--primary)" stroke="var(--primary)" />
+                </svg>
+                <span data-i18n="shape_axial_symmetry">Đối xứng trục</span>
+            </button>
+            <button class="shape-menu-item" id="btn-customize-shapes" data-i18n-title="hint_customize_shapes">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="14" y1="8" x2="14" y2="28" stroke="currentColor" stroke-width="2" />
+                    <circle cx="14" cy="15" r="4.5" fill="var(--primary)" stroke="var(--primary)" stroke-width="1.5" />
+                    <line x1="24" y1="8" x2="24" y2="28" stroke="currentColor" stroke-width="2" />
+                    <circle cx="24" cy="22" r="4.5" fill="var(--primary)" stroke="var(--primary)" stroke-width="1.5" />
+                    <line x1="34" y1="8" x2="34" y2="28" stroke="currentColor" stroke-width="2" />
+                    <circle cx="34" cy="12" r="4.5" fill="var(--primary)" stroke="var(--primary)" stroke-width="1.5" />
+                </svg>
+                <span data-i18n="customize_shapes">Tùy chỉnh</span>
+            </button>
+        </div>
+
+        <div class="shape-submenu panel shape3d-library" id="shape3d-menu" aria-hidden="true">
+            <button class="shape-menu-item active" data-shape3d="rectangularPrism" data-i18n-title="hint_shape_rectangular_prism">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M9 27 H33 L40 20 V7 H16 L9 14 Z" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M9 14 H33 V27" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M33 14 L40 7" stroke="var(--primary)" stroke-width="2" />
+                    <path d="M16 7 V20 H40" stroke="currentColor" opacity="0.4" stroke-dasharray="3 3" fill="none" />
+                    <path d="M16 20 L9 27" stroke="currentColor" opacity="0.4" stroke-dasharray="3 3" />
+                </svg>
+                <span data-i18n="shape_rectangular_prism">Hình hộp</span>
+            </button>
+            <button class="shape-menu-item" data-shape3d="cone" data-i18n-title="hint_shape_cone">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M24 6 L9 27 M24 6 L39 27" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" />
+                    <path d="M9 27 A 15 5.5 0 0 0 39 27" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M9 27 A 15 5.5 0 0 1 39 27" stroke="currentColor" opacity="0.4" stroke-width="1.5" stroke-dasharray="3 3" fill="none" />
+                </svg>
+                <span data-i18n="shape_cone">Hình nón</span>
+            </button>
+            <button class="shape-menu-item" data-shape3d="triangularPrism" data-i18n-title="hint_shape_triangular_prism">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M12 7 H36 L24 16 Z" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 27 L24 32 L36 27" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 7 V27 M36 7 V27 M24 16 V32" stroke="var(--primary)" stroke-width="2" />
+                    <path d="M12 27 H36" stroke="currentColor" opacity="0.4" stroke-dasharray="3 3" />
+                </svg>
+                <span data-i18n="shape_triangular_prism">Lăng trụ tam giác</span>
+            </button>
+            <button class="shape-menu-item" data-shape3d="sphere" data-i18n-title="hint_shape_sphere">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <circle cx="24" cy="18" r="12" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 18 A 12 4.5 0 0 0 36 18" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 18 A 12 4.5 0 0 1 36 18" stroke="currentColor" opacity="0.4" stroke-width="1.5" stroke-dasharray="3 3" fill="none" />
+                </svg>
+                <span data-i18n="shape_sphere">Hình cầu</span>
+            </button>
+            <button class="shape-menu-item" data-shape3d="halfSphere" data-i18n-title="hint_shape_half_sphere">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M12 18 A 12 12 0 0 1 36 18" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 18 A 12 4.5 0 0 0 36 18" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 18 A 12 4.5 0 0 1 36 18" stroke="currentColor" opacity="0.4" stroke-width="1.5" stroke-dasharray="3 3" fill="none" />
+                </svg>
+                <span data-i18n="shape_half_sphere">1/2 Hình cầu</span>
+            </button>
+            <button class="shape-menu-item" data-shape3d="cylinder" data-i18n-title="hint_shape_cylinder">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <ellipse cx="24" cy="10" rx="12" ry="3.5" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 26 A 12 3.5 0 0 0 36 26" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 26 A 12 3.5 0 0 1 36 26" stroke="currentColor" opacity="0.4" stroke-width="1.5" stroke-dasharray="3 3" fill="none" />
+                    <path d="M12 10 V26 M36 10 V26" stroke="var(--primary)" stroke-width="2" />
+                </svg>
+                <span data-i18n="shape_cylinder">Hình trụ</span>
+            </button>
+            <button class="shape-menu-item" data-shape3d="truncatedPyramid" data-i18n-title="hint_shape_truncated_pyramid">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <path d="M25 11 L31 13 L23 15 L17 13 Z M10 30 L22 34 L38 30 M17 13 L10 30 M23 15 L22 34 M31 13 L38 30" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M10 30 L26 26 L38 30 M25 11 L26 26" stroke="currentColor" opacity="0.4" stroke-dasharray="3 3" fill="none" />
+                </svg>
+                <span data-i18n="shape_truncated_pyramid">Hình chóp cụt</span>
+            </button>
+            <button class="shape-menu-item" data-shape3d="truncatedCone" data-i18n-title="hint_shape_truncated_cone">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <ellipse cx="24" cy="10" rx="7" ry="2.2" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 27 A 12 3.8 0 0 0 36 27" stroke="var(--primary)" stroke-width="2" fill="none" />
+                    <path d="M12 27 A 12 3.8 0 0 1 36 27" stroke="currentColor" opacity="0.4" stroke-width="1.5" stroke-dasharray="3 3" fill="none" />
+                    <path d="M17 10 L12 27 M31 10 L36 27" stroke="var(--primary)" stroke-width="2" />
+                </svg>
+                <span data-i18n="shape_truncated_cone">Hình nón cụt</span>
+            </button>
+            <button class="shape-menu-item" id="btn-customize-shapes3d" data-i18n-title="hint_customize_shapes3d">
+                <svg class="shape-menu-icon" viewBox="0 0 48 36">
+                    <line x1="14" y1="8" x2="14" y2="28" stroke="currentColor" stroke-width="2" />
+                    <circle cx="14" cy="15" r="4.5" fill="var(--primary)" stroke="var(--primary)" stroke-width="1.5" />
+                    <line x1="24" y1="8" x2="24" y2="28" stroke="currentColor" stroke-width="2" />
+                    <circle cx="24" cy="22" r="4.5" fill="var(--primary)" stroke="var(--primary)" stroke-width="1.5" />
+                    <line x1="34" y1="8" x2="34" y2="28" stroke="currentColor" stroke-width="2" />
+                    <circle cx="34" cy="12" r="4.5" fill="var(--primary)" stroke="var(--primary)" stroke-width="1.5" />
+                </svg>
+                <span data-i18n="customize_shapes3d">Tùy chỉnh 3D</span>
+            </button>
+        </div>
+
+        <header class="topbar panel" id="main-topbar">
+            <button class="toggle-topbar-btn" id="btn-toggle-topbar" title="Thu gọn / Mở rộng (Ctrl+M)">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div class="topbar-inner">
+                <div class="tb-content" id="tb-select">
+                    <div class="select-default" style="display: flex; gap: 10px; align-items: center;">
+                        <span style="font-size: 13px; font-weight:500;" data-i18n="select_mode">Chế độ chọn:</span>
+                        <div class="btn-group select-mode-group">
+                            <button class="active" data-val="rect" title="Hình chữ nhật" data-i18n-title="opt_rect">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-dasharray="4 4">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                                </svg>
+                            </button>
+                            <button data-val="lasso" title="Quét tự do (Lasso)" data-i18n-title="opt_lasso">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-dasharray="4 4">
+                                    <path
+                                        d="M9.5 2C13.5 2 15 4.5 18 6.5S22 13 19.5 16.5 13 22 8 20.5 2 13 4.5 9.5 5.5 2 9.5 2Z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="post-select-menu" style="display: none; gap: 10px; align-items: center;">
+                        <button class="tool-btn" id="btn-duplicate" title="Nhân đôi"><i
+                                class="fa-regular fa-clone"></i></button>
+                        <div style="width: 1px; height: 20px; background: #ccc; margin: 0 2px;"></div>
+                        <button class="tool-btn" id="btn-rot-left" title="Xoay trái 90°"><i
+                                class="fa-solid fa-rotate-left"></i> <small
+                                style="font-weight:bold; font-size:10px;">90°</small></button>
+                        <button class="tool-btn" id="btn-rot-right" title="Xoay phải 90°"><i
+                                class="fa-solid fa-rotate-right"></i> <small
+                                style="font-weight:bold; font-size:10px;">90°</small></button>
+                        <div style="width: 1px; height: 20px; background: #ccc; margin: 0 2px;"></div>
+                        <button class="tool-btn" id="btn-flip-h" title="Lật ngang"><i
+                                class="fa-solid fa-arrows-left-right"></i></button>
+                        <button class="tool-btn" id="btn-flip-v" title="Lật dọc"><i
+                                class="fa-solid fa-arrows-up-down"></i></button>
+                    </div>
+                </div>
+
+                <div class="tb-content active" id="tb-pen">
+                    <div class="control-group">
+                        <div class="color-dot active" style="background: #111111;"></div>
+                        <div class="color-dot" style="background: #3498db;"></div>
+                        <div class="color-dot" style="background: #e74c3c;"></div>
+                        <div class="color-dot" style="background: #9b59b6;"></div>
+                        <div class="color-dot" style="background: #2ecc71;"></div>
+                        <input type="color" class="custom-color" value="#9b59b6">
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="range-group">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="size">Size:</label>
+                        <input type="range" min="1" max="40" value="5">
+                        <input type="number" value="5" min="1" max="40">
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="btn-group stroke-style-group">
+                        <button class="active" data-val="solid" title="Nét liền" data-i18n-title="opt_solid">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" />
+                            </svg>
+                        </button>
+                        <button data-val="dashed" title="Nét đứt" data-i18n-title="opt_dashed">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-dasharray="6,5" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                        <button data-val="dotted" title="Nét chấm" data-i18n-title="opt_dotted">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-dasharray="0.1,6" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tb-content" id="tb-eraser">
+                    <div class="btn-group eraser-mode-group">
+                        <button class="active" data-val="stroke" title="Tẩy theo nét"
+                            data-i18n-title="opt_stroke_eraser" style="gap: 6px;">
+                            <i class="fa-solid fa-eraser"></i> <span style="font-size: 12px;"
+                                data-i18n="opt_stroke_eraser">Tẩy theo nét</span>
+                        </button>
+                        <button data-val="free" title="Tẩy tự do" data-i18n-title="opt_free_eraser" style="gap: 6px;">
+                            <i class="fa-solid fa-spray-can"></i> <span style="font-size: 12px;"
+                                data-i18n="opt_free_eraser">Tẩy tự do</span>
+                        </button>
+                        <button data-val="gap" title="Tẩy ngắt quãng" data-i18n-title="opt_gap_eraser" style="gap: 6px;">
+                            <i class="fa-solid fa-grip-lines"></i> <span style="font-size: 12px;"
+                                data-i18n="opt_gap_eraser">Tẩy ngắt quãng</span>
+                        </button>
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="btn-group eraser-shape-group">
+                        <button class="active" data-val="circle"><i class="fa-solid fa-circle"></i></button>
+                        <button data-val="square"><i class="fa-solid fa-square"></i></button>
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="range-group">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="size">Size:</label>
+                        <input type="range" min="1" max="40" value="5">
+                        <input type="number" value="5" min="1" max="40">
+                    </div>
+                </div>
+
+                <div class="tb-content" id="tb-fill">
+                    <div class="control-group fill-colors">
+                        <div class="color-dot active" style="background: #e74c3c;"></div>
+                        <div class="color-dot" style="background: #3498db;"></div>
+                        <div class="color-dot" style="background: #2ecc71;"></div>
+                        <div class="color-dot" style="background: #111111;"></div>
+                        <div class="color-dot" style="background: #ffffff;"></div>
+                        <input type="color" class="custom-color" value="#e74c3c">
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="shape-fill-style-picker" id="bucket-fill-style-picker">
+                        <button class="shape-fill-style-trigger" type="button" data-i18n-title="fill_style" aria-haspopup="true" aria-expanded="false">
+                            <i class="fa-solid fa-square"></i>
+                        </button>
+                        <div class="shape-fill-style-menu" aria-hidden="true">
+                            <button type="button" data-val="solid" class="active" data-i18n-title="fill_solid"><i class="fa-solid fa-square"></i><span data-i18n="fill_solid">Đơn sắc</span></button>
+                            <button type="button" data-val="gradient" data-i18n-title="fill_gradient"><i class="fa-solid fa-circle-half-stroke"></i><span data-i18n="fill_gradient">Gradient</span></button>
+                            <button type="button" data-val="grid" data-i18n-title="fill_grid"><i class="fa-solid fa-border-all"></i><span data-i18n="fill_grid">Lưới</span></button>
+                            <button type="button" data-val="diagonal" data-i18n-title="fill_diagonal"><i class="fa-solid fa-grip-lines"></i><span data-i18n="fill_diagonal">Chéo</span></button>
+                            <button type="button" data-val="checker" data-i18n-title="fill_checker"><i class="fa-solid fa-table-cells-large"></i><span data-i18n="fill_checker">Caro</span></button>
+                        </div>
+                    </div>
+                    <div class="range-group fill-opacity">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="opacity">Opacity:</label>
+                        <input type="range" min="0" max="100" value="50">
+                        <input type="number" value="50" min="0" max="100">
+                        <span style="font-size: 13px; font-weight: 500;">%</span>
+                    </div>
+                    <div class="range-group fill-rotation">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="angle">Góc:</label>
+                        <input type="range" min="0" max="360" value="0">
+                        <input type="number" value="0" min="0" max="360">
+                    </div>
+                </div>
+
+                <div class="tb-content" id="tb-highlight">
+                    <div class="control-group">
+                        <div class="color-dot active" style="background: rgba(241, 196, 15, 0.5);"></div>
+                        <div class="color-dot" style="background: rgba(46, 204, 113, 0.5);"></div>
+                        <div class="color-dot" style="background: rgba(52, 152, 219, 0.5);"></div>
+                        <div class="color-dot" style="background: rgba(231, 76, 60, 0.5);"></div>
+                        <div class="color-dot" style="background: rgba(255, 102, 204, 0.5);"></div>
+                        <input type="color" class="custom-color" value="#f1c40f">
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="range-group">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="size">Size:</label>
+                        <input type="range" min="1" max="40" value="30">
+                        <input type="number" value="30" min="1" max="40">
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="btn-group stroke-style-group">
+                        <button class="active" data-val="solid" title="Nét liền" data-i18n-title="opt_solid">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" />
+                            </svg>
+                        </button>
+                        <button data-val="dashed" title="Nét đứt" data-i18n-title="opt_dashed">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-dasharray="6,5" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                        <button data-val="dotted" title="Nét chấm" data-i18n-title="opt_dotted">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-dasharray="0.1,6" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tb-content" id="tb-laser">
+                    <div class="control-group">
+                        <div class="color-dot active" style="background: #ff0000; box-shadow: 0 0 5px red;"></div>
+                        <div class="color-dot" style="background: #00ff00; box-shadow: 0 0 5px green;"></div>
+                        <div class="color-dot" style="background: #0000ff; box-shadow: 0 0 5px blue;"></div>
+                        <div class="color-dot" style="background: #ffff00; box-shadow: 0 0 5px yellow;"></div>
+                        <div class="color-dot" style="background: #ff00ff; box-shadow: 0 0 5px magenta;"></div>
+                        <input type="color" class="custom-color" value="#ff0000">
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="range-group">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="size">Size:</label>
+                        <input type="range" min="1" max="40" value="5">
+                        <input type="number" value="5" min="1" max="40">
+                    </div>
+                </div>
+
+                <div class="tb-content" id="tb-shape">
+                    <div class="active-shape-indicator" id="active-shape-indicator" aria-live="polite">
+                        <svg class="shape-menu-icon" viewBox="0 0 48 36"><line x1="8" y1="28" x2="40" y2="8" /></svg>
+                    </div>
+                    <div class="control-divider"></div>
+                    <button class="tool-btn shape-snap-toggle" id="btn-snap-grid-toggle" type="button">
+                        <i class="fa-solid fa-magnet"></i>
+                    </button>
+                    <div class="control-divider"></div>
+                    <div class="creation-mode-control" data-i18n-title="after_create">
+                        <span data-i18n="after_create">Sau khi tạo:</span>
+                        <div class="btn-group creation-mode-group" data-create-scope="shape2d">
+                            <button data-val="continuous" data-i18n-title="create_continuous"><i class="fa-solid fa-repeat"></i></button>
+                            <button data-val="select" data-i18n-title="create_select"><i class="fa-solid fa-arrow-pointer"></i></button>
+                        </div>
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="control-group shape-stroke-colors">
+                        <div class="color-dot active" style="background: #111111;"></div>
+                        <div class="color-dot" style="background: #3498db;"></div>
+                        <div class="color-dot" style="background: #e74c3c;"></div>
+                        <div class="color-dot" style="background: #9b59b6;"></div>
+                        <div class="color-dot" style="background: #2ecc71;"></div>
+                        <input type="color" class="custom-color" value="#000000">
+                    </div>
+                    <div class="range-group shape-size-control">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="size">Size:</label>
+                        <input type="range" min="1" max="40" value="3">
+                        <input type="number" value="3" min="1" max="40">
+                    </div>
+                    <div class="btn-group stroke-style-group">
+                        <button class="active" data-val="solid" title="Nét liền" data-i18n-title="opt_solid">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-linecap="round" />
+                            </svg>
+                        </button>
+                        <button data-val="dashed" title="Nét đứt" data-i18n-title="opt_dashed">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-dasharray="6,5" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                        <button data-val="dotted" title="Nét chấm" data-i18n-title="opt_dotted">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="3"
+                                    stroke-dasharray="0.1,6" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="btn-group arrow-head-option hidden-control" data-i18n-title="arrow_head_mode">
+                        <button class="active" data-val="single" title="Mũi tên một đầu" data-i18n-title="arrow_single">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button data-val="double" title="Mũi tên hai đầu" data-i18n-title="arrow_double">
+                            <i class="fa-solid fa-arrows-left-right"></i>
+                        </button>
+                    </div>
+                    <div class="btn-group interpolation-point-option hidden-control" data-i18n-title="interpolation_points">
+                        <button class="active" data-val="hide" title="Ẩn điểm nội suy" data-i18n-title="hide_points">
+                            <i class="fa-regular fa-eye-slash"></i>
+                        </button>
+                        <button data-val="show" title="Hiện điểm nội suy" data-i18n-title="show_points">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <label class="control-label point-style-option hidden-control" for="shape-point-style-select">Kiểu điểm</label>
+                    <select class="ui-select point-style-select point-style-option hidden-control" id="shape-point-style-select" title="Kiểu điểm">
+                        <option value="circle" selected>Chấm tròn</option>
+                        <option value="x">Dấu x</option>
+                        <option value="plus">Dấu +</option>
+                        <option value="square">Hình vuông</option>
+                        <option value="circlePlus">Tròn và dấu cộng</option>
+                    </select>
+                    <div class="control-divider shape-fill-option"></div>
+                    <span class="control-label shape-fill-option" data-i18n="background">Màu nền</span>
+                    <div class="control-group shape-fill-colors shape-fill-option">
+                        <div class="color-dot transparent-dot active" data-fill="none" title="Không tô nền"></div>
+                        <div class="color-dot" style="background: #cccccc;"></div>
+                        <div class="color-dot" style="background: #FFF9C4;"></div>
+                        <div class="color-dot" style="background: #E3F2FD;"></div>
+                        <div class="color-dot" style="background: #E8F5E9;"></div>
+                        <input type="color" class="custom-color" value="#cccccc">
+                    </div>
+                    <div class="shape-fill-style-picker shape-fill-option" id="shape-fill-style-picker">
+                        <button class="shape-fill-style-trigger" type="button" data-i18n-title="fill_style" aria-haspopup="true" aria-expanded="false">
+                            <i class="fa-solid fa-square"></i>
+                        </button>
+                        <div class="shape-fill-style-menu" aria-hidden="true">
+                            <button type="button" data-val="solid" class="active" data-i18n-title="fill_solid"><i class="fa-solid fa-square"></i><span data-i18n="fill_solid">Đơn sắc</span></button>
+                            <button type="button" data-val="gradient" data-i18n-title="fill_gradient"><i class="fa-solid fa-circle-half-stroke"></i><span data-i18n="fill_gradient">Gradient</span></button>
+                            <button type="button" data-val="grid" data-i18n-title="fill_grid"><i class="fa-solid fa-border-all"></i><span data-i18n="fill_grid">Lưới</span></button>
+                            <button type="button" data-val="diagonal" data-i18n-title="fill_diagonal"><i class="fa-solid fa-grip-lines"></i><span data-i18n="fill_diagonal">Chéo</span></button>
+                            <button type="button" data-val="checker" data-i18n-title="fill_checker"><i class="fa-solid fa-table-cells-large"></i><span data-i18n="fill_checker">Caro</span></button>
+                        </div>
+                    </div>
+                    <div class="range-group shape-fill-opacity shape-fill-option">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="opacity">Opacity:</label>
+                        <input type="range" min="0" max="100" value="50">
+                        <input type="number" value="50" min="0" max="100">
+                        <span style="font-size: 13px; font-weight: 500;">%</span>
+                    </div>
+                    <div class="range-group shape-fill-rotation shape-fill-option">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="angle">Góc:</label>
+                        <input type="range" min="0" max="360" value="0">
+                        <input type="number" value="0" min="0" max="360">
+                    </div>
+                </div>
+
+                <div class="tb-content" id="tb-text">
+                    <div class="creation-mode-control">
+                        <span data-i18n="after_create">Sau khi tạo:</span>
+                        <div class="btn-group creation-mode-group" data-create-scope="text">
+                            <button data-val="continuous" data-i18n-title="create_continuous"><i class="fa-solid fa-repeat"></i></button>
+                            <button data-val="select" data-i18n-title="create_select"><i class="fa-solid fa-arrow-pointer"></i></button>
+                        </div>
+                    </div>
+                    <div class="control-divider"></div>
+                    <label style="font-size: 13px; font-weight:500;" data-i18n="text_color">Màu chữ:</label>
+                    <div class="control-group">
+                        <div class="color-dot active" style="background: #111111;"></div>
+                        <div class="color-dot" style="background: #3498db;"></div>
+                        <div class="color-dot" style="background: #e74c3c;"></div>
+                        <div class="color-dot" style="background: #9b59b6;"></div>
+                        <div class="color-dot" style="background: #2ecc71;"></div>
+                        <input type="color" class="custom-color" value="#000000">
+                    </div>
+                    <div class="control-divider"></div>
+                    <select class="ui-select">
+                        <option selected>Noto Serif</option>
+                        <option>Dancing Script</option>
+                        <option>Arial</option>
+                        <option>Times New Roman</option>
+                        <option>Roboto</option>
+                        <option>Noto Sans</option>
+                        <option>Be Vietnam Pro</option>
+                        <option>Nunito</option>
+                        <option>Mali</option>
+                    </select>
+                    <div class="range-group font-size-group">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="font_size">Cỡ chữ:</label>
+                        <input type="number" value="24" min="1">
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="text-format-picker" id="text-format-picker-text">
+                        <button class="text-format-trigger" type="button" title="Format Text" data-i18n-title="format_text" aria-haspopup="true" aria-expanded="false">
+                            <i class="fa-solid fa-font"></i>
+                        </button>
+                        <div class="text-format-menu" aria-hidden="true">
+                            <div class="btn-group text-style-group">
+                                <button data-style="bold" title="Bold"><i class="fa-solid fa-bold"></i></button>
+                                <button data-style="italic" title="Italic"><i class="fa-solid fa-italic"></i></button>
+                                <button data-style="underline" title="Underline"><i class="fa-solid fa-underline"></i></button>
+                                <button data-style="strikethrough" title="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
+                            </div>
+                            <div class="btn-group text-align-group">
+                                <button data-val="left" data-i18n-title="align_left"><i class="fa-solid fa-align-left"></i></button>
+                                <button class="active" data-val="center" data-i18n-title="align_center"><i
+                                        class="fa-solid fa-align-center"></i></button>
+                                <button data-val="right" data-i18n-title="align_right"><i class="fa-solid fa-align-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="control-group">
+                        <div class="color-dot active transparent-dot" data-transparent="true" title="Trong suốt / Transparent"></div>
+                        <div class="color-dot" style="background: #FFF9C4;"></div>
+                        <div class="color-dot" style="background: #E3F2FD;"></div>
+                        <div class="color-dot" style="background: #E8F5E9;"></div>
+                        <div class="color-dot" style="background: #FCE4EC;"></div>
+                        <input type="color" class="custom-color" value="#ffffff">
+                    </div>
+                    <div class="range-group">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="fill_opacity">Độ mờ nền:</label>
+                        <input type="range" min="0" max="100" value="100">
+                        <input type="number" value="100" min="0" max="100">
+                        <span style="font-size: 13px; font-weight: 500;">%</span>
+                    </div>
+                </div>
+
+                <div class="tb-content" id="tb-stickynote">
+                    <div class="creation-mode-control">
+                        <span data-i18n="after_create">Sau khi tạo:</span>
+                        <div class="btn-group creation-mode-group" data-create-scope="note">
+                            <button data-val="continuous" data-i18n-title="create_continuous"><i class="fa-solid fa-repeat"></i></button>
+                            <button data-val="select" data-i18n-title="create_select"><i class="fa-solid fa-arrow-pointer"></i></button>
+                        </div>
+                    </div>
+                    <div class="control-divider"></div>
+                    <label style="font-size: 13px; font-weight:500;" data-i18n="text_color">Màu chữ:</label>
+                    <div class="control-group">
+                        <div class="color-dot active" style="background: #111111;"></div>
+                        <div class="color-dot" style="background: #3498db;"></div>
+                        <div class="color-dot" style="background: #e74c3c;"></div>
+                        <div class="color-dot" style="background: #9b59b6;"></div>
+                        <div class="color-dot" style="background: #2ecc71;"></div>
+                        <input type="color" class="custom-color" value="#000000">
+                    </div>
+                    <div class="control-divider"></div>
+                    <select class="ui-select">
+                        <option selected>Noto Serif</option>
+                        <option>Dancing Script</option>
+                        <option>Arial</option>
+                        <option>Times New Roman</option>
+                        <option>Roboto</option>
+                        <option>Noto Sans</option>
+                        <option>Be Vietnam Pro</option>
+                        <option>Nunito</option>
+                        <option>Mali</option>
+                    </select>
+                    <div class="range-group font-size-group">
+                        <label style="font-size: 13px; font-weight:500;" data-i18n="font_size">Cỡ chữ:</label>
+                        <input type="number" value="16" min="1">
+                    </div>
+                    <div class="control-divider"></div>
+                    <div class="text-format-picker" id="text-format-picker-note">
+                        <button class="text-format-trigger" type="button" title="Format Text" data-i18n-title="format_text" aria-haspopup="true" aria-expanded="false">
+                            <i class="fa-solid fa-font"></i>
+                        </button>
+                        <div class="text-format-menu" aria-hidden="true">
+                            <div class="btn-group text-style-group">
+                                <button data-style="bold" title="Bold"><i class="fa-solid fa-bold"></i></button>
+                                <button data-style="italic" title="Italic"><i class="fa-solid fa-italic"></i></button>
+                                <button data-style="underline" title="Underline"><i class="fa-solid fa-underline"></i></button>
+                                <button data-style="strikethrough" title="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
+                            </div>
+                            <div class="btn-group note-align-group">
+                                <button data-val="left" data-i18n-title="align_left"><i class="fa-solid fa-align-left"></i></button>
+                                <button class="active" data-val="center" data-i18n-title="align_center"><i
+                                        class="fa-solid fa-align-center"></i></button>
+                                <button data-val="right" data-i18n-title="align_right"><i class="fa-solid fa-align-right"></i></button>
+                            </div>
+                            <div class="btn-group note-valign-group">
+                                <button data-val="top" data-i18n-title="align_top"><i class="fa-solid fa-arrow-up"></i></button>
+                                <button class="active" data-val="middle" data-i18n-title="align_middle"><i
+                                        class="fa-solid fa-arrows-up-down"></i></button>
+                                <button data-val="bottom" data-i18n-title="align_bottom"><i class="fa-solid fa-arrow-down"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="control-divider"></div>
+                    <label style="font-size: 13px; font-weight:500;" data-i18n="note_color">Màu nền ghi chú:</label>
+                    <div class="control-group">
+                        <div class="color-dot active" style="background: #ffff88;"></div>
+                        <div class="color-dot" style="background: #ffcce6;"></div>
+                        <div class="color-dot" style="background: #ccffcc;"></div>
+                        <div class="color-dot" style="background: #ccccff;"></div>
+                        <div class="color-dot" style="background: #ffcc99;"></div>
+                        <input type="color" class="custom-color" value="#ffff88">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="bottom-right">
+            <button class="icon-btn" id="btn-applications" title="Applications" data-i18n-title="tt_apps"><i
+                    class="fa-solid fa-layer-group"></i></button>
+            <button class="icon-btn" id="btn-fullscreen" title="Full Screen" data-i18n-title="tt_fullscreen"><i
+                    class="fa-solid fa-expand"></i></button>
+            <button class="icon-btn" id="btn-toggle-settings" title="Settings" data-i18n-title="tt_settings"><i
+                    class="fa-solid fa-gear"></i></button>
+        </div>
+
+        <div class="applications-panel panel" id="applications-panel">
+            <div class="app-list" id="app-list">
+                <button class="app-row" type="button" data-app="graph2d">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span data-i18n="graph_2d">Đồ thị</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button class="app-row" type="button" data-app="random-name">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span data-i18n="random_name">G&#7885;i t&#234;n ng&#7851;u nhi&#234;n</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button class="app-row" type="button" data-app="timer">
+                    <i class="fa-solid fa-stopwatch"></i>
+                    <span data-i18n="timer_app">Timer</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="graph-app-root"></div>
+        <section class="app-window panel random-app-window" id="random-app-window" hidden>
+            <div class="app-window-head" id="random-app-window-head">
+                <span class="setting-label" data-i18n="random_name">G&#7885;i t&#234;n ng&#7851;u nhi&#234;n</span>
+                <div class="app-window-actions">
+                    <button class="icon-btn mini" id="btn-random-close" type="button" title="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <iframe class="random-app-frame" id="random-app-frame" title="Random name"></iframe>
+        </section>
+        <section class="app-window panel timer-app-window" id="timer-app-window" hidden>
+            <iframe class="timer-app-frame" id="timer-app-frame" title="Timer"></iframe>
+        </section>
+
+        <div class="bottom-left">
+            <div class="pill-group panel">
+                <button id="btn-zoom-out" title="Zoom Out" data-i18n-title="tt_zoom_out"><i
+                        class="fa-solid fa-minus"></i></button>
+                <span id="zoom-level" title="Tùy chọn Zoom" data-i18n-title="tt_zoom_opts">100%</span>
+                <button id="btn-zoom-in" title="Zoom In" data-i18n-title="tt_zoom_in"><i
+                        class="fa-solid fa-plus"></i></button>
+
+                <div class="zoom-menu panel" id="zoom-menu">
+                    <div class="zoom-option" data-zoom="fit" data-i18n="fit_screen">Fit to screen</div>
+                    <div class="zoom-option" data-zoom="fit-width" data-i18n="fit_width">Vừa chiều ngang</div>
+                    <div class="zoom-option" data-zoom="fit-height" data-i18n="fit_height">Vừa chiều dọc</div>
+                    <div class="zoom-option" data-zoom="0.5">50%</div>
+                    <div class="zoom-option" data-zoom="0.7">70%</div>
+                    <div class="zoom-option" data-zoom="1">100%</div>
+                    <div class="zoom-option" data-zoom="2">200%</div>
+                    <div class="zoom-option" data-zoom="4">400%</div>
+                </div>
+            </div>
+            
+            <!-- Page Layout Menu Pill Group -->
+            <div class="pill-group panel a4-layout-picker" id="a4-layout-picker" style="display: none; position: relative;">
+                <button id="btn-a4-layout" title="Bố cục trang" data-i18n-title="tt_a4_layout">
+                    <!-- Default icon: 1 page continuous -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                        <line x1="9" y1="7" x2="15" y2="7"></line>
+                        <line x1="9" y1="12" x2="15" y2="12"></line>
+                        <line x1="9" y1="17" x2="15" y2="17"></line>
+                    </svg>
+                </button>
+                <div class="zoom-menu panel" id="a4-layout-menu" style="width: 220px; left: 0; transform: none; bottom: 42px;">
+                    <div class="layout-option active" data-layout="1-page-continuous" style="display: flex; align-items: center; gap: 10px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                            <line x1="9" y1="7" x2="15" y2="7"></line>
+                            <line x1="9" y1="12" x2="15" y2="12"></line>
+                            <line x1="9" y1="17" x2="15" y2="17"></line>
+                        </svg>
+                        <span data-i18n="layout_1_page_continuous">1 Page Continuous</span>
+                    </div>
+                    <div class="layout-option" data-layout="single-page" style="display: flex; align-items: center; gap: 10px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="5" y="2" width="14" height="14" rx="2" ry="2"></rect>
+                            <line x1="9" y1="6" x2="15" y2="6"></line>
+                            <line x1="9" y1="10" x2="15" y2="10"></line>
+                            <path d="M5 20h14"></path>
+                        </svg>
+                        <span data-i18n="layout_single_page">1 Page</span>
+                    </div>
+                    <div class="layout-option" data-layout="2-pages-continuous" style="display: flex; align-items: center; gap: 10px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="9" height="18" rx="1"></rect>
+                            <rect x="13" y="3" width="9" height="18" rx="1"></rect>
+                            <line x1="5" y1="7" x2="8" y2="7"></line>
+                            <line x1="5" y1="12" x2="8" y2="12"></line>
+                            <line x1="16" y1="7" x2="19" y2="7"></line>
+                            <line x1="16" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span data-i18n="layout_2_pages_continuous">2 Pages Continuous</span>
+                    </div>
+                    <div class="layout-option" data-layout="2-pages" style="display: flex; align-items: center; gap: 10px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="9" height="13" rx="1"></rect>
+                            <rect x="13" y="3" width="9" height="13" rx="1"></rect>
+                            <line x1="5" y1="7" x2="8" y2="7"></line>
+                            <line x1="16" y1="7" x2="19" y2="7"></line>
+                            <path d="M2 19h9"></path>
+                            <path d="M13 19h9"></path>
+                        </svg>
+                        <span data-i18n="layout_2_pages">2 Pages</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pill-group panel">
+                <button id="btn-undo" title="Undo" data-i18n-title="tt_undo"><i
+                        class="fa-solid fa-rotate-left"></i></button>
+                <button id="btn-redo" title="Redo" data-i18n-title="tt_redo"><i
+                        class="fa-solid fa-rotate-right"></i></button>
+            </div>
+
+            <div class="context-hint" id="context-hint" aria-live="polite"></div>
+        </div>
+
+        <!-- Page Navigation Bar -->
+        <div class="pill-group panel page-nav-bar" id="page-nav-bar" style="display: none;">
+            <button id="btn-prev-page" title="Trang trước" data-i18n-title="tt_prev_page"><i class="fa-solid fa-chevron-left"></i></button>
+            <span id="page-indicator" style="user-select: none; font-weight: 600; padding: 0 8px; font-size: 14px; min-width: 80px; text-align: center;">Trang 1 / 1</span>
+            <button id="btn-next-page" title="Trang sau" data-i18n-title="tt_next_page"><i class="fa-solid fa-chevron-right"></i></button>
+            <div style="width: 1px; height: 18px; background: var(--panel-border); margin: 0 4px;"></div>
+            <button id="btn-add-page" title="Thêm trang" data-i18n-title="tt_add_page"><i class="fa-solid fa-plus"></i></button>
+            <button id="btn-delete-page" title="Xóa trang" data-i18n-title="tt_delete_page"><i class="fa-solid fa-trash-can"></i></button>
+            <button id="btn-manage-pages" title="Quản lý trang" data-i18n-title="tt_manage_pages"><i class="fa-solid fa-list-ol"></i></button>
+        </div>
+
+        <!-- Page Manager Popover -->
+        <div class="page-manager-popover panel" id="page-manager-popover" style="display: none;">
+            <div class="page-manager-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px; margin-bottom: 8px;">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span data-i18n="page_manager_title" style="font-weight: 600; font-size: 14px; color: var(--text-main);">Danh sách trang</span>
+                    <div class="page-manager-view-toggle" style="display: flex; background: var(--hover-bg); padding: 2px; border-radius: 6px; margin-left: 6px; border: 1px solid var(--panel-border);">
+                        <button id="btn-page-manager-list-view" class="active" title="Dạng danh sách"><i class="fa-solid fa-list"></i></button>
+                        <button id="btn-page-manager-grid-view" title="Dạng lưới"><i class="fa-solid fa-table-cells-large"></i></button>
+                    </div>
+                </div>
+                <button id="btn-close-page-manager" style="background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 16px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; transition: 0.2s;" onmouseover="this.style.background='var(--hover-bg)'" onmouseout="this.style.background='transparent'"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="page-manager-list" id="page-manager-list">
+                <!-- Rendered dynamically -->
+            </div>
+        </div>
+
+        <div class="settings-menu panel" id="settings-panel">
+            <div class="setting-group">
+                <span class="setting-label" data-i18n="file_data">TỆP & DỮ LIỆU</span>
+                <div class="action-grid" style="grid-template-columns: repeat(5, 1fr);">
+                    <button title="Chèn Ảnh" data-i18n-title="tt_import_img" id="btn-import-img"><i
+                            class="fa-regular fa-image"></i></button>
+                    <button title="Chèn PDF" data-i18n-title="tt_import_pdf" id="btn-import-pdf"><i
+                            class="fa-regular fa-file-pdf"></i></button>
+                    <button title="Save JSON" data-i18n-title="tt_save_json" id="btn-save-json"><i
+                            class="fa-regular fa-floppy-disk"></i></button>
+                    <button title="Load JSON" data-i18n-title="tt_load_json" id="btn-load-json"><i
+                            class="fa-regular fa-folder-open"></i></button>
+                    <button title="Export" data-i18n-title="tt_export" id="btn-export-toggle"><i
+                            class="fa-solid fa-file-export"></i></button>
+                </div>
+
+                <div class="zoom-menu panel" id="export-dropdown"
+                    style="position: relative; left: 0; transform: none; width: 100%; display: none; margin-top: 5px;">
+                    <div id="opt-export-all" data-i18n="exp_all">Xuất tất cả</div>
+                    <div id="opt-export-view" data-i18n="exp_view">Xuất màn hình hiện tại</div>
+                    <div id="opt-export-select" data-i18n="exp_select">Xuất theo vùng chọn</div>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <span class="setting-label" data-i18n="workspace_area">VÙNG LÀM VIỆC</span>
+                <div class="action-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <button class="modern-toggle active" id="ws-infinite" data-ws="infinite" title="Vô cực" data-i18n-title="ws_infinite" style="font-size: 1.25rem; font-weight: bold; line-height: 1;">&infin;</button>
+                    <button class="modern-toggle" id="ws-a4" data-ws="a4" title="Trang A4" data-i18n-title="ws_a4">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle;">
+                            <rect x="5" y="2" width="14" height="20" rx="1.5" />
+                            <text x="50%" y="52%" dominant-baseline="central" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="7" fill="currentColor" stroke="none">A4</text>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <span class="setting-label" data-i18n="grid_display">HIỂN THỊ LƯỚI</span>
+                <div class="action-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <button title="Lưới Điểm (Dot)" data-i18n-title="tt_grid_dot" class="grid-btn" id="grid-dot"><i
+                            class="fa-solid fa-braille"></i></button>
+                    <button title="Đường Ngang" data-i18n-title="tt_grid_hor" class="grid-btn" id="grid-horizontal"><i
+                            class="fa-solid fa-grip-lines"></i></button>
+                    <button title="Đường Dọc" data-i18n-title="tt_grid_ver" class="grid-btn" id="grid-vertical"><i
+                            class="fa-solid fa-grip-lines-vertical"></i></button>
+                </div>
+                <div id="grid-size-container" style="display: none; margin-top: 12px; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-main);">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span data-i18n="grid_size_label">Cỡ ô lưới:</span>
+                            <button id="btn-reset-grid-size" title="Đặt lại mặc định" data-i18n-title="reset_title" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 2px; font-size: 11px; display: inline-flex; align-items: center; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">
+                                <i class="fa-solid fa-arrow-rotate-left"></i>
+                            </button>
+                        </div>
+                        <span id="grid-size-val" style="font-weight: 600; color: var(--primary);">40px</span>
+                    </div>
+                    <input type="range" id="grid-size-slider" min="15" max="100" step="5" value="40">
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <span class="setting-label" data-i18n="system">HIỂN THỊ & HỆ THỐNG</span>
+                <button class="modern-toggle" id="btn-reset-default-config" style="width: 100%; margin-bottom: 4px;">
+                    <i class="fa-solid fa-rotate-left"></i> <span data-i18n="reset_default_config">Đặt lại cấu hình gốc</span>
+                </button>
+                <div class="toggle-flex">
+                    <button class="modern-toggle" id="btn-theme-toggle">
+                        <i class="fa-solid fa-moon"></i> <span data-i18n="theme_dark">Tối</span>
+                    </button>
+                    <button class="modern-toggle" id="btn-lang-toggle">
+                        <i class="fa-solid fa-language"></i> <span>EN</span>
+                    </button>
+                </div>
+                <button class="modern-toggle active" id="btn-hint-toggle" style="width: 100%; margin-bottom: 4px;">
+                    <i class="fa-regular fa-lightbulb"></i> <span data-i18n="hint_toggle">Hiển thị gợi ý</span>
+                </button>
+                <div class="toggle-flex">
+                    <button class="modern-toggle" id="btn-help-trigger" style="flex: 1;">
+                        <i class="fa-solid fa-circle-info"></i> <span data-i18n="help_menu">Trợ giúp</span>
+                    </button>
+                    <button class="modern-toggle" id="btn-about-trigger" style="flex: 1;">
+                        <i class="fa-solid fa-chalkboard-user"></i> <span data-i18n="about_author">Về tác giả</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr style="border-top: 1px solid var(--panel-border); border-bottom:none;">
+
+            <div class="setting-group">
+                <span class="setting-label" data-i18n="paper_color">MÀU GIẤY</span>
+                <div class="paper-colors" style="justify-content: center;">
+                    <div class="p-color circle" data-bg="default" style="background: #ffffff; border-color: #ccc;"
+                        title="Trắng" data-i18n-title="tt_color_white"></div>
+                    <div class="p-color circle" data-bg="yellow" style="background: #FFF9C4;" title="Vàng nhạt"
+                        data-i18n-title="tt_color_yellow"></div>
+                    <div class="p-color circle" data-bg="blue" style="background: #E3F2FD;" title="Xanh biển nhạt"
+                        data-i18n-title="tt_color_blue"></div>
+                    <div class="p-color circle" data-bg="green" style="background: #1B5E20;" title="Xanh lá đậm"
+                        data-i18n-title="tt_color_green"></div>
+                    <div class="p-color circle" data-bg="black" style="background: #000000;" title="Đen"
+                        data-i18n-title="tt_color_black"></div>
+                    <input type="color" class="custom-color square" id="custom-canvas-bg" value="#ffffff"
+                        title="Màu tuỳ chỉnh" data-i18n-title="tt_color_custom">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="shortcuts-modal">
+        <div class="shortcuts-panel panel">
+            <div class="shortcuts-header">
+                <h3 data-i18n="help_menu">Danh sách phím tắt / Shortcuts</h3>
+                <button class="tool-btn" id="btn-close-shortcuts" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="shortcuts-grid">
+                <div>
+                    <h4 data-i18n="shortcut_group_tools" style="margin-top: 0; color: var(--primary); font-size: 13px; border-bottom: 2px solid var(--panel-border); padding-bottom: 4px; margin-bottom: 12px; font-weight: 700;">DỤNG CỤ VẼ / DRAWING TOOLS</h4>
+                    <p><kbd>V</kbd><span data-i18n="tt_select">Chọn / Select</span></p>
+                    <p><kbd>H</kbd><span data-i18n="tt_hand">Bàn tay / Hand</span></p>
+                    <p><kbd>P</kbd><span data-i18n="tt_pen">Bút vẽ / Pen</span></p>
+                    <p><kbd>E</kbd><span data-i18n="tt_eraser">Cục tẩy / Eraser</span></p>
+                    <p><kbd>F</kbd><span data-i18n="tt_fill">Tô màu / Fill</span></p>
+                    <p><kbd>L</kbd><span data-i18n="tt_highlight">Bút dạ quang / Highlight</span></p>
+                    <p><kbd>K</kbd><span data-i18n="tt_laser">Đèn Laser / Laser Point</span></p>
+                    <p><kbd>T</kbd><span data-i18n="tt_text">Văn bản / Text</span></p>
+                    <p><kbd>N</kbd><span data-i18n="tt_stickynote">Ghi chú / Sticky Note</span></p>
+                    <p><kbd>Shift</kbd> + <kbd>2</kbd><span data-i18n="tt_shape2d">Hình 2D / 2D Shape</span></p>
+                    <p><kbd>Shift</kbd> + <kbd>3</kbd><span data-i18n="tt_shape3d">Hình 3D / 3D Shape</span></p>
+
+                    <h4 data-i18n="shortcut_group_objects" style="margin-top: 24px; color: var(--primary); font-size: 13px; border-bottom: 2px solid var(--panel-border); padding-bottom: 4px; margin-bottom: 12px; font-weight: 700;">CHỈNH SỬA ĐỐI TƯỢNG / OBJECT EDITING</h4>
+                    <p><kbd>Ctrl</kbd> + <kbd>A</kbd><span data-i18n="menu_select_all">Chọn tất cả / Select All</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>C</kbd><span data-i18n="obj_copy">Sao chép / Copy</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>X</kbd><span data-i18n="obj_cut">Cắt / Cut</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>V</kbd><span data-i18n="obj_paste">Dán / Paste</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd><span data-i18n="obj_duplicate">Nhân bản / Duplicate</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd><span data-i18n="obj_lock">Khóa/Mở khóa / Lock/Unlock</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>]</kbd><span data-i18n="obj_forward">Lên 1 lớp / Bring Forward</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>[</kbd><span data-i18n="obj_backward">Xuống 1 lớp / Send Backward</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>]</kbd><span data-i18n="obj_front">Lên trên cùng / Bring to Front</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>[</kbd><span data-i18n="obj_back">Xuống dưới cùng / Send to Back</span></p>
+                </div>
+                <div>
+                    <h4 data-i18n="shortcut_group_board" style="margin-top: 0; color: var(--primary); font-size: 13px; border-bottom: 2px solid var(--panel-border); padding-bottom: 4px; margin-bottom: 12px; font-weight: 700;">HỆ THỐNG BẢNG VẼ / BOARD & SYSTEM</h4>
+                    <p><kbd>Ctrl</kbd> + <kbd>Z</kbd><span data-i18n="tt_undo">Hoàn tác / Undo</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd><span data-i18n="tt_redo">Làm lại / Redo</span></p>
+                    <p><kbd>S</kbd><span data-i18n="tt_settings">Cài đặt / Settings</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>S</kbd><span data-i18n="tt_save_json">Lưu JSON / Save JSON</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>O</kbd><span data-i18n="tt_load_json">Mở JSON / Open JSON</span></p>
+                    <p><kbd id="kbd-fullscreen">F11</kbd><span data-i18n="tt_fullscreen">Toàn màn hình / Fullscreen</span></p>
+                    <p><kbd>A</kbd><span data-i18n="tt_apps">Ứng dụng phụ / Applications</span></p>
+                    <p><kbd>I</kbd><span data-i18n="help_menu">Trợ giúp / Help Menu</span></p>
+                    <p><kbd>Shift</kbd> + <kbd>Z</kbd><span data-i18n="zen_mode">Chế độ Zen / Zen Mode</span></p>
+                    <p><kbd>Alt</kbd> + <kbd>G</kbd><span data-i18n="snap_grid">Bắt dính lưới / Snap Grid</span></p>
+                    <p><kbd>Alt</kbd> + <kbd>L</kbd><span data-i18n="lang_toggle">Đổi ngôn ngữ / Language</span></p>
+                    <p><kbd>Alt</kbd> + <kbd>T</kbd><span data-i18n="theme_dark">Đổi giao diện / Theme</span></p>
+
+                    <h4 data-i18n="shortcut_group_text" style="margin-top: 24px; color: var(--primary); font-size: 13px; border-bottom: 2px solid var(--panel-border); padding-bottom: 4px; margin-bottom: 12px; font-weight: 700;">ĐỊNH DẠNG VĂN BẢN / TEXT FORMATTING</h4>
+                    <p><kbd>Ctrl</kbd> + <kbd>B</kbd><span data-i18n="text_bold">Chữ đậm / Bold</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>I</kbd><span data-i18n="text_italic">Chữ nghiêng / Italic</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>U</kbd><span data-i18n="text_underline">Gạch chân / Underline</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>L</kbd><span data-i18n="align_left">Căn lề trái / Align Left</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>E</kbd><span data-i18n="align_center">Căn giữa / Align Center</span></p>
+                    <p><kbd>Ctrl</kbd> + <kbd>R</kbd><span data-i18n="align_right">Căn lề phải / Align Right</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="about-modal">
+        <div class="shortcuts-panel panel" style="max-width: 440px;">
+            <div class="shortcuts-header">
+                <h3 data-i18n="about_title">Về tác giả</h3>
+                <button class="tool-btn" id="btn-close-about" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 15px; padding: 10px 0;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), #9b59b6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 36px; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <div>
+                    <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: var(--text-main);">Edu-Board</h2>
+                    <p style="margin: 5px 0 0 0; font-size: 14px; color: var(--text-muted); font-weight: 500;" data-i18n="about_subtitle">Phần mềm ghi chú bài giảng cho giáo viên Toán</p>
+                </div>
+                <div style="width: 100%; height: 1px; background: var(--panel-border);"></div>
+                <div style="font-size: 14px; line-height: 1.6; color: var(--text-main); width: 100%;">
+                    <p style="margin: 5px 0;"><strong data-i18n="about_author_label">Tác giả:</strong> <a href="https://www.facebook.com/giang3293" target="_blank" style="font-weight: 600; color: var(--primary); text-decoration: none; transition: opacity 0.2s;" onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1">Giang Nguyễn</a> (1%) + Google Antigravity (99%)</p>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="export-modal">
+        <div class="modal-content" style="width: 700px; height: 500px; max-height: 85vh; display: flex; gap: 20px;">
+            <div
+                style="flex: 1; background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYGAQYcAP3uCTZhw1gGGYhAGBZIA/HBEw4MMQjBpgNIBoNIBo4OEIhwALUQQJp/900QAAAABJRU5ErkJggg==') repeat; border: 1px solid var(--panel-border); border-radius: 8px; display: flex; overflow: auto; max-height: 100%;">
+                <img id="export-preview-img" src="" alt="Preview"
+                    style="max-width: 100%; max-height: none; display: none; margin: auto;">
+            </div>
+
+            <div style="width: 280px; display: flex; flex-direction: column; gap: 15px;">
+                <h2 style="margin-bottom: 5px; color: var(--text-main);" data-i18n="export_title">Export</h2>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px;" data-i18n="file_type">File type</span>
+                    <div class="btn-group" id="export-type-group">
+                        <button class="active" data-type="png">PNG</button>
+                        <button data-type="jpg">JPG</button>
+                        <button data-type="pdf">PDF</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px;" data-i18n="background">Background</span>
+                    <label class="ui-checkbox"><input type="checkbox" id="exp-bg" checked></label>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px;" data-i18n="grid">Grid</span>
+                    <label class="ui-checkbox"><input type="checkbox" id="exp-grid"></label>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px;" data-i18n="transparent_png">Transparent PNG</span>
+                    <label class="ui-checkbox"><input type="checkbox" id="exp-transparent"></label>
+                </div>
+
+                <div style="margin-top: auto; display: flex; gap: 8px; justify-content: flex-end;">
+                    <button class="btn" style="background: var(--hover-bg); color: var(--text-main);"
+                        id="btn-cancel-export" data-i18n="cancel">Cancel</button>
+                    <button class="btn btn-insert" id="btn-copy-export" style="background: var(--primary);"
+                        data-i18n="copy">Copy</button>
+                    <button class="btn btn-insert" id="btn-download-export" style="background: var(--primary);"
+                        data-i18n="download">Download</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- A4 Export Options Modal -->
+    <div class="modal-overlay" id="a4-export-modal">
+        <div class="modal-content" style="width: 420px; display: flex; flex-direction: column; gap: 15px; padding: 20px; border-radius: 12px;">
+            <h3 style="margin-bottom: 5px; color: var(--text-main);" data-i18n="a4_export_title">Xuất tài liệu (A4 Export)</h3>
+            
+            <!-- Format -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 14px; font-weight: 500;" data-i18n="file_type">Định dạng</span>
+                <div class="btn-group" id="a4-export-format-group">
+                    <button class="active" data-format="pdf">PDF</button>
+                    <button data-format="png">PNG</button>
+                    <button data-format="jpg">JPG</button>
+                </div>
+            </div>
+            
+            <!-- Pages Scope -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 14px; font-weight: 500;" data-i18n="export_pages">Trang xuất</span>
+                <div class="btn-group" id="a4-export-pages-group">
+                    <button class="active" data-scope="all">Tất cả</button>
+                    <button data-scope="current">Trang hiện tại</button>
+                    <button data-scope="custom">Tùy chọn</button>
+                </div>
+            </div>
+            
+            <!-- Custom Pages Input -->
+            <div id="a4-export-custom-row" style="display: none; flex-direction: column; gap: 4px;">
+                <label style="font-size: 12px; color: var(--text-muted);" data-i18n="custom_pages_placeholder">Nhập trang (ví dụ: 1, 3, 5-8):</label>
+                <input type="text" id="a4-export-custom-input" placeholder="1, 3, 5-8" style="padding: 8px; border: 1px solid var(--panel-border); border-radius: 6px; background: var(--input-bg); color: var(--text-main); font-weight: 600;">
+                <div id="a4-export-error" style="color: #ef4444; font-size: 11px; font-weight: 500;"></div>
+            </div>
+            
+            <!-- Grid option -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 14px; font-weight: 500;" data-i18n="grid_display">Xuất kèm lưới</span>
+                <label class="ui-checkbox"><input type="checkbox" id="a4-exp-grid" checked></label>
+            </div>
+            
+            <!-- Transparent option (PNG only) -->
+            <div id="a4-export-trans-row" style="display: none; justify-content: space-between; align-items: center;">
+                <span style="font-size: 14px; font-weight: 500;" data-i18n="transparent_png">Nền trong suốt</span>
+                <label class="ui-checkbox"><input type="checkbox" id="a4-exp-transparent"></label>
+            </div>
+            
+            <!-- Actions -->
+            <div style="margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end;">
+                <button class="btn" style="background: var(--hover-bg); color: var(--text-main);" id="btn-cancel-a4-export" data-i18n="cancel">Hủy</button>
+                <button class="btn btn-insert" id="btn-copy-a4-export" style="background: var(--primary); display: none;" data-i18n="copy">Sao chép</button>
+                <button class="btn btn-insert" id="btn-download-a4-export" style="background: var(--primary);" data-i18n="download">Tải xuống</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customize Shapes Modal -->
+    <div id="customize-shapes-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content glassmorphism">
+            <header class="modal-header">
+                <h3 data-i18n="customize_shapes_title">Tùy chỉnh công cụ</h3>
+                <button class="modal-close-btn" id="btn-close-customize">&times;</button>
+            </header>
+            <main class="modal-body">
+                <p class="modal-description" data-i18n="customize_shapes_desc">Kéo thả để sắp xếp thứ tự hiển thị, tích chọn để hiện hoặc ẩn công cụ.</p>
+                <ul class="draggable-list" id="customize-shapes-list">
+                    <!-- Populated dynamically via JS -->
+                </ul>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" id="btn-reset-customize" data-i18n="btn_reset">Mặc định</button>
+                <button class="btn btn-primary" id="btn-save-customize" data-i18n="btn_save">Lưu cấu hình</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Customize 3D Shapes Modal -->
+    <div id="customize-shapes3d-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content glassmorphism">
+            <header class="modal-header">
+                <h3 data-i18n="customize_shapes3d_title">Tùy chỉnh công cụ 3D</h3>
+                <button class="modal-close-btn" id="btn-close-customize3d">&times;</button>
+            </header>
+            <main class="modal-body">
+                <p class="modal-description" data-i18n="customize_shapes3d_desc">Kéo thả để sắp xếp thứ tự hiển thị, tích chọn để hiện hoặc ẩn công cụ 3D.</p>
+                <ul class="draggable-list" id="customize-shapes3d-list">
+                    <!-- Populated dynamically via JS -->
+                </ul>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" id="btn-reset-customize3d" data-i18n="btn_reset">Mặc định</button>
+                <button class="btn btn-primary" id="btn-save-customize3d" data-i18n="btn_save">Lưu cấu hình</button>
+            </footer>
+        </div>
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/function-plot@1.25.4/dist/function-plot.js"></script>
+    <script type="module">
+        import { getStroke } from 'https://esm.sh/perfect-freehand@1.2.3';
+        window.getStroke = getStroke;
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="script.js?v=20260607-line-shift-fix"></script>
+    <script src="apps/graph/graph.js?v=20260529-fountain-fix-13"></script>
+</body>
+
+</html>

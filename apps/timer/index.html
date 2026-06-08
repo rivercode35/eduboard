@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=20260527-timer-theme">
+</head>
+<body>
+    <main class="timer-shell" id="timerShell">
+        <button class="close-btn" id="closeBtn" type="button" aria-label="Close" title="Đóng">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <div class="time-display" id="timeDisplay">05:00</div>
+        <div class="controls">
+            <button class="timer-control start-control" id="startBtn" type="button" title="Bắt đầu">
+                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                <span class="sr-only" data-i18n="start">Start</span>
+            </button>
+            <button class="timer-control" id="pauseBtn" type="button" title="Tạm dừng">
+                <i class="fa-solid fa-pause" aria-hidden="true"></i>
+                <span class="sr-only" data-i18n="pause">Pause</span>
+            </button>
+            <button class="timer-control" id="resetBtn" type="button" title="Đặt lại">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                <span class="sr-only" data-i18n="reset">Reset</span>
+            </button>
+            <button class="timer-control" id="setBtn" type="button" title="Cài đặt">
+                <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                <span class="sr-only" data-i18n="set">Set</span>
+            </button>
+        </div>
+    </main>
+
+    <dialog class="set-dialog" id="setDialog">
+        <form method="dialog" class="set-card">
+            <h2 data-i18n="set_time">Set time</h2>
+            <div class="time-fields">
+                <label>
+                    <span data-i18n="minutes">Minutes</span>
+                    <input id="minutesInput" type="number" min="0" max="999" value="5">
+                </label>
+                <label>
+                    <span data-i18n="seconds">Seconds</span>
+                    <input id="secondsInput" type="number" min="0" max="59" value="0">
+                </label>
+            </div>
+            <div class="dialog-actions">
+                <button id="applyBtn" value="default" type="submit" data-i18n="ok">OK</button>
+                <button value="cancel" type="button" id="cancelBtn" data-i18n="cancel">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="script.js?v=20260527-timer-theme"></script>
+</body>
+</html>
