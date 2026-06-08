@@ -543,6 +543,7 @@ let lastPageSwitchTime = 0;
 const PAGE_SWITCH_COOLDOWN = 500;
 let wasDrawingBeforeSuspension = false;
 let viewport = { x: 0, y: 0, scale: 1 };
+let a4ZoomReferenceScale = 1;
 let GRID_SIZE = 40;
 const PERPENDICULAR_BISECTOR_DEFAULT_GRID_CELLS = 10;
 const USER_PREFS_STORAGE_KEY = 'eduboard:user-preferences';
@@ -1365,6 +1366,7 @@ zoomLevelBtn?.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     zoomMenu?.classList.remove('show');
     const targetScale = workspaceMode === 'infinite' ? 1.0 : getA4BaseScale();
+    if (workspaceMode !== 'infinite') updateA4ZoomReferenceScale(targetScale);
     setZoom(targetScale, lastMouseScreen);
 });
 zoomLevelBtn?.addEventListener('dblclick', (e) => {
@@ -1391,7 +1393,9 @@ zoomLevelBtn?.addEventListener('dblclick', (e) => {
     const scaleValPct = val / 100;
     let targetScale = scaleValPct;
     if (workspaceMode !== 'infinite') {
-        targetScale = scaleValPct * getA4BaseScale();
+        const baseScale = getA4BaseScale();
+        updateA4ZoomReferenceScale(baseScale);
+        targetScale = scaleValPct * baseScale;
     }
     setZoom(targetScale, lastMouseScreen);
 });
@@ -1687,6 +1691,7 @@ function centerA4Page() {
     const scale = (viewW - sidebarWidth) / w;
     
     viewport.scale = clampZoom(scale);
+    updateA4ZoomReferenceScale(viewport.scale);
     
     constrainA4Viewport();
     
@@ -4987,6 +4992,17 @@ function getA4BaseScale() {
     return (viewW - sidebarWidth) / w;
 }
 
+function updateA4ZoomReferenceScale(scale = getA4BaseScale()) {
+    a4ZoomReferenceScale = Math.max(0.001, Number(scale) || 1);
+}
+
+function getA4ZoomReferenceScale() {
+    if (!Number.isFinite(a4ZoomReferenceScale) || a4ZoomReferenceScale <= 0) {
+        updateA4ZoomReferenceScale();
+    }
+    return a4ZoomReferenceScale;
+}
+
 function updateZoomMenuOptions() {
     const fitOption = document.querySelector('.zoom-option[data-zoom="fit"]');
     const zoom400Option = document.querySelector('.zoom-option[data-zoom="4"]');
@@ -5033,6 +5049,7 @@ function fitA4PageToAxis(axis) {
         }
         
         viewport.scale = clampZoom((viewW - sidebarWidth) / totalWidth);
+        updateA4ZoomReferenceScale(viewport.scale);
     } else {
         viewport.scale = clampZoom(viewH / p.h);
     }
@@ -5051,7 +5068,7 @@ function updateZoomLabel() {
     const label = document.getElementById('zoom-level');
     if (label) {
         if (workspaceMode !== 'infinite') {
-            const relZoom = viewport.scale / getA4BaseScale();
+            const relZoom = viewport.scale / getA4ZoomReferenceScale();
             label.textContent = `${Math.round(relZoom * 100)}%`;
         } else {
             label.textContent = `${Math.round(viewport.scale * 100)}%`;
@@ -10291,7 +10308,7 @@ function renderTopNoteLayer() {
 }
 
 function getAdjustedA4GridSize() {
-    return GRID_SIZE / getA4BaseScale();
+    return GRID_SIZE / getA4ZoomReferenceScale();
 }
 
 function drawGridOnCanvas(targetCtx, w, h) {
@@ -14762,7 +14779,9 @@ document.querySelectorAll('.zoom-option').forEach(item => {
         else {
             let scaleVal = Number(zoom);
             if (workspaceMode !== 'infinite') {
-                scaleVal = scaleVal * getA4BaseScale();
+                const baseScale = getA4BaseScale();
+                updateA4ZoomReferenceScale(baseScale);
+                scaleVal = scaleVal * baseScale;
             }
             setZoom(scaleVal, lastMouseScreen);
         }
